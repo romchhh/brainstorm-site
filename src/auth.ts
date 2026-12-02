@@ -1,10 +1,39 @@
 import NextAuth from 'next-auth';
+import { customFetch } from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 import Google from 'next-auth/providers/google';
 import { ecoUid, findUserByEmail, findUserByGoogleId, findUserById, upsertEcoUser } from '@/lib/eco/db';
 import { isValidEmail, normalizeEmail, verifyPassword } from '@/lib/eco/password';
 import { roleFromEmail } from '@/lib/eco/roles';
 import type { EcoRole, EcoUser } from '@/lib/eco/types';
+
+/** Must match Google Cloud Console authorized redirect URI. */
+function googleRedirectUri() {
+  if (process.env.GOOGLE_REDIRECT_URI) {
+    return process.env.GOOGLE_REDIRECT_URI.replace(/\/$/, '');
+  }
+  const base = (
+    process.env.AUTH_URL ||
+    process.env.NEXTAUTH_URL ||
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    'https://brainstorm.ngo'
+  ).replace(/\/$/, '');
+  return `${base}/api/v1/auth/google/callback`;
+}
+
+function googleFetch(...args: Parameters<typeof fetch>): ReturnType<typeof fetch> {
+  const [input, init] = args;
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  if (url.includes('oauth2.googleapis.com/token') && init) {
+    const redirectUri = googleRedirectUri();
+    if (init.body instanceof URLSearchParams) {
+      init.body.set('redirect_uri', redirectUri);
+    } else if (typeof init.body === 'string' && init.body.includes('redirect_uri=')) {
+      init.body = init.body.replace(/redirect_uri=[^&]*/g, `redirect_uri=${encodeURIComponent(redirectUri)}`);
+    }
+  }
+  return fetch(input, init);
+}
 
 declare module 'next-auth' {
   interface Session {
@@ -115,6 +144,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID || '',
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+      authorization: {
+        params: {
+          prompt: 'select_account',
+          redirect_uri: googleRedirectUri(),
+        },
+      },
+      [customFetch]: googleFetch,
     }),
     Credentials({
       id: 'credentials',
