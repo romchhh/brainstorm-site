@@ -12,7 +12,8 @@ export function middleware(request: NextRequest) {
   if (pathname === '/en' || pathname.startsWith('/en/')) {
     const stripped = stripLocalePrefix(pathname);
     const url = request.nextUrl.clone();
-    url.pathname = stripped;
+    // Keep trailing slash so Next trailingSlash config doesn't 308 mid-rewrite
+    url.pathname = stripped === '/' ? '/' : stripped.endsWith('/') ? stripped : `${stripped}/`;
     const response = NextResponse.rewrite(url);
     response.headers.set('x-brainstorm-locale', 'en');
     return response;

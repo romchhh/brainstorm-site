@@ -21,7 +21,8 @@ export const metadata: Metadata = buildPageMetadata({
   image: '/26d199e4c2adfb0b0885677156726a723c55e0b9.jpg',
   imageAlt: 'Контакти команди Brainstorm',
   keywords: [
-    'контакти Brainstorm',
+    'контакти Brainstorm Луцьк',
+    'Brainstorm Луцьк контакти',
     'звʼязок з ГО',
     'партнерство',
     'донори',

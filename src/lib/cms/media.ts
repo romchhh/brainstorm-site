@@ -26,7 +26,8 @@ export async function optimizeUploadedImage(
       withoutEnlargement: true,
     });
 
-    if (mime === 'image/png' || mime === 'image/jpeg' || mime === 'image/webp') {
+    // Only raster formats we explicitly allow (no HEIC/HEIF)
+    if (mime === 'image/png' || mime === 'image/jpeg' || mime === 'image/webp' || mime === 'image/gif' || !mime) {
       const buffer = await pipeline.webp({ quality: WEBP_QUALITY, effort: 4 }).toBuffer();
       return { buffer, ext: '.webp', mime: 'image/webp' };
     }
@@ -36,7 +37,7 @@ export async function optimizeUploadedImage(
   } catch {
     return {
       buffer: input,
-      ext: mime === 'image/png' ? '.png' : '.jpg',
+      ext: mime === 'image/png' ? '.png' : mime === 'image/webp' ? '.webp' : '.jpg',
       mime: mime || 'image/jpeg',
     };
   }

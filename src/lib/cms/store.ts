@@ -362,6 +362,69 @@ export function readDb(): CmsDb {
   if (!cms.roles.length) cms.roles = defaults.roles;
   if (!cms.users.length) cms.users = defaults.users;
 
+  // Soft-migrate: ensure owner/manager pick up newly added permissions (e.g. eco)
+  let rolesChanged = false;
+  cms.roles = cms.roles.map((role) => {
+    if (role.id === 'owner') {
+      const missing = defaults.roles
+        .find((r) => r.id === 'owner')
+        ?.permissions.filter((p) => !role.permissions.includes(p));
+      if (missing?.length) {
+        rolesChanged = true;
+        return { ...role, permissions: [...new Set([...role.permissions, ...missing])] };
+      }
+    }
+    if (role.id === 'manager' && !role.permissions.includes('eco')) {
+      rolesChanged = true;
+      return { ...role, permissions: [...role.permissions, 'eco'] };
+    }
+    return role;
+  });
+  if (rolesChanged && !isProductionBuild()) {
+    try {
+      replaceSimpleCollection(getDb(), 'roles', cms.roles as unknown as Array<Record<string, unknown>>);
+    } catch {
+      // ignore during edge cases
+    }
+  }
+
+  // Soft-migrate location / meta once (never on every request — that can lock SQLite → 502)
+  if (!isProductionBuild()) {
+    try {
+      const db = getDb();
+      const flag = db.prepare(`SELECT value FROM meta WHERE key = ?`).get('seo_lutsk_v1') as
+        | { value: string }
+        | undefined;
+      if (!flag) {
+        const nextSettings = { ...cms.settings };
+        let settingsChanged = false;
+        if (!nextSettings.location || nextSettings.location === 'Україна') {
+          nextSettings.location = defaults.settings.location;
+          settingsChanged = true;
+        }
+        if (!nextSettings.metaTitle?.includes('Луцьк') && defaults.settings.metaTitle) {
+          nextSettings.metaTitle = defaults.settings.metaTitle;
+          settingsChanged = true;
+        }
+        if (
+          nextSettings.metaDescription &&
+          !nextSettings.metaDescription.includes('Луцьк') &&
+          defaults.settings.metaDescription
+        ) {
+          nextSettings.metaDescription = defaults.settings.metaDescription;
+          settingsChanged = true;
+        }
+        if (settingsChanged) {
+          cms.settings = nextSettings;
+          writeSettings(db, nextSettings);
+        }
+        db.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)`).run('seo_lutsk_v1', '1');
+      }
+    } catch {
+      // ignore during edge cases
+    }
+  }
+
   return cms;
 }
 

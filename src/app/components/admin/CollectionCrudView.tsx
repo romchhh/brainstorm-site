@@ -62,7 +62,7 @@ export default function CollectionCrudView({
   apiPath,
   idKey = 'id',
   fields,
-  createLabel = 'Додати',
+  createLabel = '+ Додати',
 }: Props) {
   const [items, setItems] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);

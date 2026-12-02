@@ -23,25 +23,32 @@ import {
 } from '@/lib/seo';
 import styles from './page.module.css';
 
-const pageTitle = 'Актуальні події — Brainstorm | Новини, анонси та календар';
-const pageDescription =
-  'Новини та анонси Brainstorm, найближчі події за напрямками: дебати, екологія, наука та робототехніка.';
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale();
+  if (locale === 'en') {
+    return buildPageMetadata({
+      title: 'News & events — Brainstorm calendar',
+      description:
+        'Community news and upcoming Brainstorm events: debates, ecology actions, STEM workshops and public talks.',
+      path: '/media',
+      image: '/about-outdoor.jpg',
+      imageAlt: 'Brainstorm community events',
+      locale: 'en',
+      keywords: ['Brainstorm news', 'event calendar', 'debate events', 'ecology actions', 'STEM workshops'],
+    });
+  }
 
-export const metadata: Metadata = buildPageMetadata({
-  title: pageTitle,
-  description: pageDescription,
-  path: '/media',
-  image: '/about-outdoor.jpg',
-  imageAlt: 'Події та новини спільноти Brainstorm',
-  keywords: [
-    'новини Brainstorm',
-    'анонси подій',
-    'календар подій',
-    'дебатні турніри',
-    'екоакції',
-    'STEM заходи',
-  ],
-});
+  return buildPageMetadata({
+    title: 'Новини та події — календар Brainstorm',
+    description:
+      'Новини спільноти Brainstorm і найближчі події: дебати, екологічні акції, STEM-воркшопи та публічні виступи.',
+    path: '/media',
+    image: '/about-outdoor.jpg',
+    imageAlt: 'Події та новини спільноти Brainstorm',
+    locale: 'uk',
+    keywords: ['новини Brainstorm', 'анонси подій', 'календар подій', 'дебатні турніри', 'екоакції', 'STEM заходи'],
+  });
+}
 
 export const revalidate = 300;
 
@@ -52,26 +59,33 @@ export default async function MediaPage() {
   const settings = cmsSettings(locale);
   const m = getMessages(locale);
   const previewNews = news.slice(0, 3);
+  const pageTitle =
+    locale === 'en' ? 'News & events — Brainstorm calendar' : 'Новини та події — календар Brainstorm';
+  const pageDescription =
+    locale === 'en'
+      ? 'Community news and upcoming Brainstorm events: debates, ecology actions, STEM workshops and public talks.'
+      : 'Новини спільноти Brainstorm і найближчі події: дебати, екологічні акції, STEM-воркшопи та публічні виступи.';
+  const mediaPath = pagePathForLocale('/media', locale);
 
   const collectionJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: pageTitle,
     description: pageDescription,
-    url: `${SITE_URL}/media/`,
-    inLanguage: 'uk-UA',
+    url: toCanonical(mediaPath),
+    inLanguage: locale === 'en' ? 'en-US' : 'uk-UA',
     isPartOf: { '@id': `${SITE_URL}/#website` },
   };
 
   const breadcrumbs = breadcrumbJsonLd([
-    { name: 'Головна', path: '/' },
-    { name: 'Актуальні події', path: '/media' },
+    { name: locale === 'en' ? 'Home' : 'Головна', path: locale === 'en' ? '/en' : '/' },
+    { name: locale === 'en' ? 'News & events' : 'Актуальні події', path: mediaPath },
   ]);
 
   const newsListJsonLd = itemListJsonLd(
     news.map((item) => ({
       name: item.title,
-      url: toCanonical(`/media/${item.id}`),
+      url: toCanonical(pagePathForLocale(`/media/${item.id}`, locale)),
     })),
   );
 
@@ -111,19 +125,31 @@ export default async function MediaPage() {
       <main className={styles.main}>
         <PageHero
           title={
-            <>
-              Новини, анонси
-              <br />
-              <HeroMark tone="yellow">і події</HeroMark>
-            </>
+            locale === 'en' ? (
+              <>
+                News, updates
+                <br />
+                <HeroMark tone="yellow">& events</HeroMark>
+              </>
+            ) : (
+              <>
+                Новини, анонси
+                <br />
+                <HeroMark tone="yellow">і події</HeroMark>
+              </>
+            )
           }
-          description="Слідкуйте за тим, що відбувається в спільноті: свіжі публікації, найближчі заходи та можливості долучитися."
-          primary={{ href: '#schedule', label: 'КАЛЕНДАР ПОДІЙ' }}
-          secondary={{ href: '#news', label: 'ЧИТАТИ НОВИНИ' }}
+          description={
+            locale === 'en'
+              ? 'Follow what is happening in the community: fresh posts, upcoming events, and ways to join.'
+              : 'Слідкуйте за тим, що відбувається в спільноті: свіжі публікації, найближчі заходи та можливості долучитися.'
+          }
+          primary={{ href: '#schedule', label: locale === 'en' ? 'EVENT CALENDAR' : 'КАЛЕНДАР ПОДІЙ' }}
+          secondary={{ href: '#news', label: locale === 'en' ? 'READ NEWS' : 'ЧИТАТИ НОВИНИ' }}
           leftImage="/about-lecture.jpg"
-          leftAlt="Учасники дебатного заходу"
+          leftAlt={locale === 'en' ? 'Debate event participants' : 'Учасники дебатного заходу'}
           rightImage="/about-outdoor.jpg"
-          rightAlt="Екологічна акція спільноти"
+          rightAlt={locale === 'en' ? 'Community ecology action' : 'Екологічна акція спільноти'}
           accent="yellow"
         />
 
@@ -131,9 +157,13 @@ export default async function MediaPage() {
 
         <section className={styles.scheduleSection} id="schedule" data-reveal="up">
           <div className={styles.container}>
-            <h2 className={styles.sectionTitle}>Календар подій</h2>
+            <h2 className={styles.sectionTitle}>
+              {locale === 'en' ? 'Event calendar' : 'Календар подій'}
+            </h2>
             <p className={styles.sectionLead}>
-              Оберіть день у календарі. Колір позначки відповідає напрямку діяльності.
+              {locale === 'en'
+                ? 'Pick a day on the calendar. Marker color matches the activity direction.'
+                : 'Оберіть день у календарі. Колір позначки відповідає напрямку діяльності.'}
             </p>
 
             <EventsCalendar events={schedule} locale={locale} />

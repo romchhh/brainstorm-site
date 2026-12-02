@@ -49,6 +49,17 @@ export default function DashboardView() {
         ))}
       </div>
 
+      {data.stats.some((s) => s.id === 'eco') ? (
+        <AdminCard title="Екомоніторинг" subtitle="Громадянська наука: реєстрації та спостереження">
+          <p style={{ margin: '0 0 12px', color: 'var(--admin-muted)', fontSize: 14 }}>
+            Переглядайте учасників кабінету, модеруйте записи птахів і води, експортуйте CSV.
+          </p>
+          <a className={ui.ghostBtn} href="/admin/eco">
+            Відкрити екомоніторинг →
+          </a>
+        </AdminCard>
+      ) : null}
+
       <div className={ui.grid2}>
         <AdminCard title="Перегляди за тиждень" subtitle="Орієнтовна динаміка">
           <AreaChart data={data.visitsSeries} />

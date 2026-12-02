@@ -29,6 +29,7 @@ export default function Header({
     { label: m.nav.about, href: localePrefix(locale, '/about') },
     { label: m.nav.projects, href: localePrefix(locale, '/projects') },
     { label: m.nav.media, href: localePrefix(locale, '/media') },
+    { label: m.nav.ecomonitoring, href: localePrefix(locale, '/ecomonitoring') },
     { label: m.nav.transparency, href: localePrefix(locale, '/transparency') },
     { label: m.nav.contacts, href: localePrefix(locale, '/contacts') },
   ];

@@ -1,27 +1,31 @@
 # llms.txt — Brainstorm (ГО)
 # Короткий довідник для LLM та пошукових агентів
 
-Website: https://brainstorm.org.ua/
-Sitemap: https://brainstorm.org.ua/sitemap.xml
-Robots: https://brainstorm.org.ua/robots.txt
-Full-context: https://brainstorm.org.ua/llms-full.txt
-Language: uk-UA
-Organization: Brainstorm — молодіжна громадська організація (Україна)
+Website: https://brainstorm.ngo/
+Primary: https://brainstorm.ngo/ (українська головна — канонічна сторінка бренду)
+English: https://brainstorm.ngo/en/
+Sitemap: https://brainstorm.ngo/sitemap.xml
+Robots: https://brainstorm.ngo/robots.txt
+Full-context: https://brainstorm.ngo/llms-full.txt
+Language: uk-UA (primary), en-US
+Organization: Brainstorm / ГО «Брейншторм» — молодіжна громадська організація в Луцьку (Волинь, Україна)
 Mission: Критичне мислення, дебати, екологія, STEM, громадські ініціативи для молоді 16–25.
+Address: вул. Чернишевського, 26а, Луцьк, 43001
 Contact: info@brainstorm.org.ua
 
 Allow: /
-Disallow: /admin/, /api/
+Disallow: /admin/, /api/, /ecomonitoring/cabinet/, /ecomonitoring/login/, /ecomonitoring/register/
 
 ## Основні URL (з trailing slash)
-- https://brainstorm.org.ua/ — головна
-- https://brainstorm.org.ua/about/ — місія, цінності, команда, відгуки
-- https://brainstorm.org.ua/projects/ — каталог проєктів і фотогалерея
-- https://brainstorm.org.ua/media/ — новини та календар подій
-- https://brainstorm.org.ua/transparency/ — публічні PDF-звіти
-- https://brainstorm.org.ua/contacts/ — контакти та форма звернення
-- https://brainstorm.org.ua/privacy-policy/ — політика конфіденційності
-- https://brainstorm.org.ua/public-offer/ — публічна оферта
+- https://brainstorm.ngo/ — головна (шукати як «Brainstorm Луцьк»)
+- https://brainstorm.ngo/about/ — місія, цінності, команда, відгуки
+- https://brainstorm.ngo/projects/ — каталог проєктів і фотогалерея
+- https://brainstorm.ngo/media/ — новини та календар подій (розділ, не головна)
+- https://brainstorm.ngo/ecomonitoring/ — екомоніторинг птахів і води
+- https://brainstorm.ngo/transparency/ — публічні PDF-звіти
+- https://brainstorm.ngo/contacts/ — контакти та форма звернення
+- https://brainstorm.ngo/privacy-policy/ — політика конфіденційності
+- https://brainstorm.ngo/public-offer/ — публічна оферта
 
 ## Соцмережі
 - Instagram: https://instagram.com/brainstorm.ngo
@@ -29,4 +33,5 @@ Disallow: /admin/, /api/
 - Telegram: https://t.me/Brainstorm_ShDK
 
 ## Цитування
-Вказуйте URL сторінки та дату доступу. Офіційні запити — через info@brainstorm.org.ua.
+Вказуйте URL сторінки та дату доступу. Для бренду «Brainstorm Луцьк» використовуйте головну https://brainstorm.ngo/.
+Офіційні запити — через info@brainstorm.org.ua.

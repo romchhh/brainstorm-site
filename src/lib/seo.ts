@@ -1,13 +1,33 @@
 import type { Metadata } from 'next';
 import { pagePathForLocale } from '@/lib/localeServer';
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://brainstorm.org.ua').replace(/\/$/, '');
+function resolveSiteUrl() {
+  const raw = String(process.env.NEXT_PUBLIC_SITE_URL || 'https://brainstorm.ngo')
+    .trim()
+    .replace(/\/$/, '');
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      return 'https://brainstorm.ngo';
+    }
+    return url.origin;
+  } catch {
+    return 'https://brainstorm.ngo';
+  }
+}
+
+const SITE_URL = resolveSiteUrl();
 
 export const SITE_NAME = 'Brainstorm';
 export const SITE_TAGLINE = 'Думаємо критично. Діємо разом.';
-export const SITE_DEFAULT_TITLE = `${SITE_NAME} — молодіжна організація дебатів, екології та STEM в Україні`;
+export const SITE_DEFAULT_TITLE =
+  'Brainstorm Луцьк — молодіжна організація дебатів, екології та STEM на Волині';
 export const SITE_DEFAULT_DESCRIPTION =
-  'Brainstorm — молодіжна громадська організація, що розвиває критичне мислення і лідерство через дебати, публічні виступи, екологічні ініціативи та науку з робототехнікою.';
+  'ГО Brainstorm у Луцьку розвиває критичне мислення і лідерство молоді через дебати, публічні виступи, екологічні ініціативи, STEM і робототехніку на Волині та в Україні.';
+export const SITE_DEFAULT_TITLE_EN =
+  'Brainstorm Lutsk — youth NGO for debates, ecology and STEM in Volyn, Ukraine';
+export const SITE_DEFAULT_DESCRIPTION_EN =
+  'Brainstorm is a youth NGO based in Lutsk, Ukraine. We grow critical thinking and leadership through debates, public speaking, ecology, STEM and robotics.';
 
 /** Prefer a real photo for social previews (SVG is poorly supported by crawlers). */
 export const DEFAULT_OG_IMAGE = '/hero-kite.jpg';
@@ -22,17 +42,19 @@ export const SOCIAL_LINKS = [
 
 export const DEFAULT_KEYWORDS = [
   'Brainstorm',
-  'молодіжна організація',
-  'громадська організація Україна',
-  'дебати',
+  'Brainstorm Луцьк',
+  'Брейншторм Луцьк',
+  'молодіжна організація Луцьк',
+  'ГО Brainstorm',
+  'громадська організація Волинь',
+  'дебати Луцьк',
   'публічні виступи',
   'критичне мислення',
   'екологічні проєкти',
-  'STEM',
+  'STEM Луцьк',
   'робототехніка',
   'волонтерство',
   'молодіжні програми',
-  'прозорість ГО',
 ] as const;
 
 export const PROJECT_IDS = ['1', '2', '3', '4', '5', '6'] as const;
@@ -164,21 +186,28 @@ export function organizationJsonLd(overrides?: {
     '@type': 'NGO',
     '@id': `${SITE_URL}/#organization`,
     name: SITE_NAME,
-    alternateName: 'ГО Brainstorm',
-    url: overrides?.url ?? `${SITE_URL}/`,
+    alternateName: ['ГО «Брейншторм»', 'Brainstorm Lutsk', 'NGO Brainstorm'],
+    legalName: 'Громадська організація «Брейншторм»',
+    url: overrides?.url || `${SITE_URL}/`,
     logo: absoluteUrl('/favicon.webp'),
     image: absoluteUrl(DEFAULT_OG_IMAGE),
     description: overrides?.description ?? SITE_DEFAULT_DESCRIPTION,
     email: overrides?.email ?? 'info@brainstorm.org.ua',
     telephone: overrides?.telephone ?? '+380441234567',
-    areaServed: {
-      '@type': 'Country',
-      name: 'Ukraine',
-    },
+    foundingDate: '2015-03-16',
+    areaServed: [
+      { '@type': 'City', name: 'Lutsk' },
+      { '@type': 'AdministrativeArea', name: 'Volyn Oblast' },
+      { '@type': 'Country', name: 'Ukraine' },
+    ],
     knowsLanguage: ['uk', 'en'],
     sameAs: [...SOCIAL_LINKS],
     address: {
       '@type': 'PostalAddress',
+      streetAddress: 'вул. Чернишевського, 26а',
+      addressLocality: 'Луцьк',
+      addressRegion: 'Волинська область',
+      postalCode: '43001',
       addressCountry: 'UA',
     },
   };
@@ -229,6 +258,7 @@ export function webPageJsonLd(input: {
   description: string;
   path: string;
   type?: string;
+  locale?: 'uk' | 'en';
 }) {
   return {
     '@context': 'https://schema.org',
@@ -236,9 +266,10 @@ export function webPageJsonLd(input: {
     name: input.name,
     description: input.description,
     url: toCanonical(input.path),
-    inLanguage: 'uk-UA',
+    inLanguage: input.locale === 'en' ? 'en-US' : 'uk-UA',
     isPartOf: { '@id': `${SITE_URL}/#website` },
     about: { '@id': `${SITE_URL}/#organization` },
+    primaryImageOfPage: absoluteUrl(DEFAULT_OG_IMAGE),
   };
 }
 

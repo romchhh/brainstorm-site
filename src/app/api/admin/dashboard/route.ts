@@ -1,6 +1,8 @@
 import { requireAdmin } from '@/lib/cms/session';
 import { readDb } from '@/lib/cms/store';
 import { cmsDashboardStats } from '@/lib/cms/content';
+import { listUsers } from '@/lib/eco/db';
+import { birdStats, waterStats } from '@/lib/eco/queries';
 
 export async function GET() {
   const { error } = await requireAdmin();
@@ -9,6 +11,16 @@ export async function GET() {
   const db = readDb();
   const stats = cmsDashboardStats();
   const recentLeads = db.leads.slice(0, 8);
+  let ecoUsers = 0;
+  let ecoBirds = 0;
+  let ecoWater = 0;
+  try {
+    ecoUsers = listUsers().length;
+    ecoBirds = birdStats('uk').totalObservations;
+    ecoWater = waterStats().totalSamples;
+  } catch {
+    // eco db may be cold
+  }
 
   const visitsSeries = Array.from({ length: 7 }, (_, index) => {
     const day = new Date();
@@ -55,6 +67,14 @@ export async function GET() {
         delta: 'публікації',
         hint: 'Блок новин',
         trend: 'neutral',
+      },
+      {
+        id: 'eco',
+        label: 'Екомоніторинг',
+        value: String(ecoUsers),
+        delta: `${ecoBirds} птах. · ${ecoWater} вод.`,
+        hint: 'Учасники кабінету /admin/eco',
+        trend: ecoUsers ? 'up' : 'neutral',
       },
     ],
     visitsSeries,

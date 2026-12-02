@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: settings.metaDescription || SITE_TAGLINE,
     start_url: '/',
     display: 'standalone',
-    background_color: '#ffffff',
+    background_color: '#fbfbfa',
     theme_color: '#111111',
     lang: 'uk',
     icons: [
@@ -24,5 +24,23 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     scope: '/',
     id: absoluteUrl('/'),
+    shortcuts: [
+      {
+        name: 'Екомоніторинг',
+        short_name: 'Еко',
+        url: '/ecomonitoring/',
+        description: 'Птахи та якість води',
+      },
+      {
+        name: 'Додати птаха',
+        short_name: 'Птах',
+        url: '/ecomonitoring/birds/new/',
+      },
+      {
+        name: 'Додати воду',
+        short_name: 'Вода',
+        url: '/ecomonitoring/water/new/',
+      },
+    ],
   };
 }

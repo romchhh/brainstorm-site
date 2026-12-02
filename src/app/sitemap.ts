@@ -9,72 +9,145 @@ function lastModifiedFromDate(value: string | undefined, fallback: Date): Date {
   return Number.isNaN(parsed.getTime()) ? fallback : parsed;
 }
 
+function localizedEntry(
+  path: string,
+  opts: {
+    lastModified: Date;
+    changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'];
+    priorityUk: number;
+    priorityEn?: number;
+  },
+): MetadataRoute.Sitemap {
+  const ukPath = pagePathForLocale(path, 'uk');
+  const enPath = pagePathForLocale(path, 'en');
+  const ukUrl = toCanonical(ukPath);
+  const enUrl = toCanonical(enPath);
+  const languages = { uk: ukUrl, en: enUrl, 'x-default': ukUrl };
+
+  return [
+    {
+      url: ukUrl,
+      lastModified: opts.lastModified,
+      changeFrequency: opts.changeFrequency,
+      priority: opts.priorityUk,
+      alternates: { languages },
+    },
+    {
+      url: enUrl,
+      lastModified: opts.lastModified,
+      changeFrequency: opts.changeFrequency,
+      priority: opts.priorityEn ?? Math.max(0.1, Number((opts.priorityUk - 0.1).toFixed(2))),
+      alternates: { languages },
+    },
+  ];
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  const paths = ['/', '/about', '/projects', '/media', '/news', '/transparency', '/contacts', '/ecomonitoring', '/privacy-policy', '/public-offer'];
 
-  const localized = (path: string, locale: 'uk' | 'en'): MetadataRoute.Sitemap[number] => ({
-    url: toCanonical(pagePathForLocale(path, locale)),
-    lastModified: now,
-    changeFrequency: path === '/media' ? 'daily' : path === '/' ? 'weekly' : 'monthly',
-    priority: path === '/' ? 1 : path === '/media' ? 0.9 : 0.8,
-  });
-
-  const staticRoutes: MetadataRoute.Sitemap = paths.flatMap((path) => [
-    localized(path, 'uk'),
-    localized(path, 'en'),
-  ]);
-
-  const projectRoutes: MetadataRoute.Sitemap = cmsProjects('uk').flatMap((project) => [
-    {
-      url: toCanonical(pagePathForLocale(`/projects/${project.id}`, 'uk')),
+  const staticRoutes: MetadataRoute.Sitemap = [
+    ...localizedEntry('/', {
       lastModified: now,
-      changeFrequency: 'monthly' as const,
-      priority: 0.75,
-    },
-    {
-      url: toCanonical(pagePathForLocale(`/projects/${project.id}`, 'en')),
+      changeFrequency: 'weekly',
+      priorityUk: 1,
+      priorityEn: 0.85,
+    }),
+    ...localizedEntry('/about', {
       lastModified: now,
-      changeFrequency: 'monthly' as const,
-      priority: 0.75,
-    },
-  ]);
+      changeFrequency: 'monthly',
+      priorityUk: 0.85,
+    }),
+    ...localizedEntry('/projects', {
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priorityUk: 0.8,
+    }),
+    ...localizedEntry('/contacts', {
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priorityUk: 0.75,
+    }),
+    ...localizedEntry('/media', {
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priorityUk: 0.55,
+      priorityEn: 0.4,
+    }),
+    ...localizedEntry('/news', {
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priorityUk: 0.5,
+      priorityEn: 0.35,
+    }),
+    ...localizedEntry('/transparency', {
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priorityUk: 0.55,
+    }),
+    ...localizedEntry('/ecomonitoring', {
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priorityUk: 0.7,
+    }),
+    ...localizedEntry('/ecomonitoring/birds', {
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priorityUk: 0.55,
+    }),
+    ...localizedEntry('/ecomonitoring/water', {
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priorityUk: 0.55,
+    }),
+    ...localizedEntry('/ecomonitoring/species', {
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priorityUk: 0.45,
+    }),
+    ...localizedEntry('/ecomonitoring/stats', {
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priorityUk: 0.5,
+    }),
+    ...localizedEntry('/privacy-policy', {
+      lastModified: now,
+      changeFrequency: 'yearly',
+      priorityUk: 0.2,
+      priorityEn: 0.15,
+    }),
+    ...localizedEntry('/public-offer', {
+      lastModified: now,
+      changeFrequency: 'yearly',
+      priorityUk: 0.2,
+      priorityEn: 0.15,
+    }),
+  ];
 
-  const newsRoutes: MetadataRoute.Sitemap = cmsNews('uk').flatMap((item) => {
-    const lastModified = lastModifiedFromDate(item.date, now);
-    return [
-      {
-        url: toCanonical(pagePathForLocale(`/media/${item.id}`, 'uk')),
-        lastModified,
-        changeFrequency: 'weekly' as const,
-        priority: 0.7,
-      },
-      {
-        url: toCanonical(pagePathForLocale(`/media/${item.id}`, 'en')),
-        lastModified,
-        changeFrequency: 'weekly' as const,
-        priority: 0.7,
-      },
-    ];
-  });
+  const projectRoutes: MetadataRoute.Sitemap = cmsProjects('uk').flatMap((project) =>
+    localizedEntry(`/projects/${project.id}`, {
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priorityUk: 0.65,
+    }),
+  );
 
-  const eventRoutes: MetadataRoute.Sitemap = cmsEvents('uk').flatMap((event) => {
-    const lastModified = lastModifiedFromDate(event.date, now);
-    return [
-      {
-        url: toCanonical(pagePathForLocale(`/events/${event.id}`, 'uk')),
-        lastModified,
-        changeFrequency: 'weekly' as const,
-        priority: 0.72,
-      },
-      {
-        url: toCanonical(pagePathForLocale(`/events/${event.id}`, 'en')),
-        lastModified,
-        changeFrequency: 'weekly' as const,
-        priority: 0.72,
-      },
-    ];
-  });
+  const newsRoutes: MetadataRoute.Sitemap = cmsNews('uk').flatMap((item) =>
+    localizedEntry(`/media/${item.id}`, {
+      lastModified: lastModifiedFromDate(item.date, now),
+      changeFrequency: 'monthly',
+      priorityUk: 0.45,
+      priorityEn: 0.3,
+    }),
+  );
+
+  const eventRoutes: MetadataRoute.Sitemap = cmsEvents('uk').flatMap((event) =>
+    localizedEntry(`/events/${event.id}`, {
+      lastModified: lastModifiedFromDate(event.date, now),
+      changeFrequency: 'weekly',
+      priorityUk: 0.5,
+      priorityEn: 0.35,
+    }),
+  );
 
   return [...staticRoutes, ...projectRoutes, ...newsRoutes, ...eventRoutes];
 }

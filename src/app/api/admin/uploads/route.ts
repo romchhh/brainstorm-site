@@ -4,16 +4,9 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/cms/session';
 import { getUploadsDir, maintainCmsDatabase, uid } from '@/lib/cms/store';
 import { optimizeUploadedImage, publicMediaUrl } from '@/lib/cms/media';
+import { collectUploadFiles, isAllowedImageMime, sniffImageMime } from '@/lib/cms/uploadParse';
 
 export const runtime = 'nodejs';
-
-const ALLOWED = new Set<string>([
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/gif',
-  'application/pdf',
-]);
 
 const MAX_IMAGE = 10 * 1024 * 1024;
 const MAX_PDF = 25 * 1024 * 1024;
@@ -22,55 +15,77 @@ export async function POST(request: Request) {
   const { error } = await requireAdmin();
   if (error) return error;
 
-  const form = await request.formData().catch(() => null);
-  if (!form) {
-    return NextResponse.json({ ok: false, error: 'invalid_form' }, { status: 400 });
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: 'invalid_form', message: 'Не вдалося прочитати файл. Спробуйте менший розмір.' },
+      { status: 413 },
+    );
   }
 
-  const files = form.getAll('files').filter((item): item is File => item instanceof File);
-  const single = form.get('file');
-  if (single instanceof File) files.push(single);
-
-  if (files.length === 0) {
+  const files = collectUploadFiles(form);
+  if (!files.length) {
     return NextResponse.json({ ok: false, error: 'no_files' }, { status: 400 });
   }
 
   const uploadsDir = getUploadsDir();
   const urls: string[] = [];
+  const saved: { filename: string; url: string }[] = [];
 
-  for (const file of files) {
-    if (!ALLOWED.has(file.type)) {
-      return NextResponse.json({ ok: false, error: 'unsupported_type' }, { status: 400 });
+  for (const file of files.slice(0, 12)) {
+    const raw = Buffer.from(await file.arrayBuffer());
+    if (!raw.byteLength) {
+      return NextResponse.json({ ok: false, error: 'empty_file' }, { status: 400 });
     }
 
-    const max = file.type === 'application/pdf' ? MAX_PDF : MAX_IMAGE;
+    const mime = sniffImageMime(raw, file.name, file.type);
+    const isPdf = mime === 'application/pdf';
+    const isImage = isAllowedImageMime(mime);
+    if (!isPdf && !isImage) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: 'unsupported_type',
+          mime,
+          message: 'Підтримуються JPG, PNG, WEBP, GIF або PDF. HEIC/HEIF не приймаються.',
+        },
+        { status: 400 },
+      );
+    }
+
+    const max = isPdf ? MAX_PDF : MAX_IMAGE;
     if (file.size > max) {
       return NextResponse.json({ ok: false, error: 'file_too_large' }, { status: 400 });
     }
 
-    const raw = Buffer.from(await file.arrayBuffer());
     let buffer: Buffer = raw;
-    let ext: string = path.extname(file.name).toLowerCase() || '.bin';
-    let mime = file.type;
+    let ext = path.extname(file.name).toLowerCase() || '.bin';
 
-    if (file.type.startsWith('image/')) {
-      const optimized = await optimizeUploadedImage(raw, file.type);
+    if (isImage) {
+      const optimized = await optimizeUploadedImage(raw, mime);
       buffer = optimized.buffer;
       ext = optimized.ext;
-      mime = optimized.mime;
-    } else if (file.type === 'application/pdf') {
+    } else {
       ext = '.pdf';
     }
 
-    const prefix = file.type === 'application/pdf' ? 'doc' : 'img';
-    const filename = `${uid(prefix)}${file.type === 'application/pdf' ? '.pdf' : ext}`;
+    const filename = `${uid(isPdf ? 'doc' : 'img')}${ext}`;
     fs.writeFileSync(path.join(uploadsDir, filename), buffer);
-    urls.push(publicMediaUrl(filename));
+    const url = publicMediaUrl(filename);
+    urls.push(url);
+    saved.push({ filename, url });
   }
 
   maintainCmsDatabase();
 
-  return NextResponse.json({ ok: true, url: urls[0], urls });
+  return NextResponse.json({
+    ok: true,
+    url: urls[0],
+    urls,
+    files: saved,
+  });
 }
 
 export async function GET() {
@@ -80,6 +95,7 @@ export async function GET() {
   const { listUploadFiles } = await import('@/lib/cms/store');
   const files = listUploadFiles().map((name) => ({
     name,
+    filename: name,
     url: publicMediaUrl(name),
     size: fs.statSync(path.join(getUploadsDir(), name)).size,
   }));

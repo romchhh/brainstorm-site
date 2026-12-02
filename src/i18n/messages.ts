@@ -29,7 +29,7 @@ const uk = {
     line3Prefix: 'Діємо',
     line3Em: 'разом',
     desc:
-      'Brainstorm розвиває молодь віком 16–25 років через дебати, публічні виступи, екологію, науку, робототехніку та громадські ініціативи.',
+      'Brainstorm у Луцьку розвиває молодь віком 16–25 років через дебати, публічні виступи, екологію, науку, робототехніку та громадські ініціативи на Волині.',
     tagline: 'Цікавість на вході — зміни на виході 💡',
     directions: 'НАШІ НАПРЯМКИ',
   },
@@ -163,7 +163,7 @@ const en: typeof uk = {
     line3Prefix: 'Act',
     line3Em: 'together',
     desc:
-      'Brainstorm empowers young people aged 16–25 through debates, public speaking, ecology, science, robotics, and community initiatives.',
+      'Brainstorm in Lutsk empowers young people aged 16–25 through debates, public speaking, ecology, science, robotics, and community initiatives across Volyn.',
     tagline: 'Curiosity in — change out 💡',
     directions: 'OUR FOCUS AREAS',
   },

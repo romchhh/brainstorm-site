@@ -5,7 +5,8 @@ const nextConfig = {
   reactStrictMode: true,
   trailingSlash: true,
   images: { unoptimized: true },
-  serverExternalPackages: ['better-sqlite3'],
+  serverExternalPackages: ['better-sqlite3', 'sharp'],
+  transpilePackages: [],
   eslint: {
     // Run `npm run lint` in CI; skips duplicate work during `next build`.
     ignoreDuringBuilds: true,
@@ -15,6 +16,19 @@ const nextConfig = {
   },
   experimental: {
     optimizePackageImports: ['react', 'react-dom', 'next/image', 'next/link'],
+    // Large multipart uploads (admin/eco media) — same idea as HomeHub
+    serverActions: {
+      bodySizeLimit: '50mb',
+    },
+  },
+  // leaflet.markercluster@1.x expects a free global `L` (not an ESM import)
+  webpack: (config, { webpack }) => {
+    config.plugins.push(
+      new webpack.ProvidePlugin({
+        L: 'leaflet',
+      }),
+    );
+    return config;
   },
   compiler: {
     removeConsole:

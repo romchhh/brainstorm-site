@@ -24,6 +24,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: '/admin/projects', label: 'Проєкти', icon: 'properties', permission: 'projects' },
   { href: '/admin/events', label: 'Події', icon: 'districts', permission: 'events' },
   { href: '/admin/registrations', label: 'Реєстрації', icon: 'leads', permission: 'registrations' },
+  { href: '/admin/eco', label: 'Екомоніторинг', icon: 'analytics', permission: 'eco' },
   { href: '/admin/news', label: 'Новини', icon: 'blog', permission: 'news' },
   { href: '/admin/team', label: 'Команда', icon: 'team', permission: 'team' },
   { href: '/admin/reviews', label: 'Відгуки', icon: 'reviews', permission: 'reviews' },

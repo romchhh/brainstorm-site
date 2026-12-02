@@ -2,10 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import { adminFetch } from '@/app/components/admin/adminApi';
-import { AdminCard, AdminPageHeader, PrimaryButton } from '@/app/components/admin/AdminUi';
+import { AdminCard, AdminPageHeader, CopyIconButton } from '@/app/components/admin/AdminUi';
 import ui from '@/app/components/admin/AdminUi.module.css';
+import { ALLOWED_IMAGE_ACCEPT, filterAdminUploadFiles, uploadAdminImage } from '@/lib/clientUpload';
 
 type MediaFile = { name: string; url: string; size: number };
+
+type Pending = {
+  id: string;
+  blobUrl: string;
+  name: string;
+};
 
 function formatSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -17,12 +24,15 @@ export default function MediaLibraryView() {
   const [files, setFiles] = useState<MediaFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState('');
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState<Pending[]>([]);
 
   async function load() {
     setLoading(true);
     try {
-      const data = await adminFetch<{ files: MediaFile[] }>('/api/admin/uploads');
-      setFiles(data.files);
+      const data = await adminFetch<{ files: MediaFile[] }>('/api/admin/uploads/');
+      setFiles(data.files || []);
     } finally {
       setLoading(false);
     }
@@ -34,14 +44,43 @@ export default function MediaLibraryView() {
 
   async function onUpload(list: FileList | null) {
     if (!list?.length) return;
+    const batch = filterAdminUploadFiles(list);
+    if (!batch.length) {
+      setError('Формат не підтримується. JPG, PNG, WEBP, GIF або PDF (не HEIC).');
+      return;
+    }
+
+    const jobs = batch.map((file) => ({
+      id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      blobUrl: file.type.startsWith('image/') || !file.type ? URL.createObjectURL(file) : '',
+      name: file.name,
+      file,
+    }));
+
+    setPending((prev) => [
+      ...jobs.map(({ id, blobUrl, name }) => ({ id, blobUrl, name })),
+      ...prev,
+    ]);
     setUploading(true);
+    setError('');
+
     try {
-      const form = new FormData();
-      Array.from(list).forEach((file) => form.append('files', file));
-      await fetch('/api/admin/uploads', { method: 'POST', body: form });
+      for (let i = 0; i < jobs.length; i++) {
+        const job = jobs[i];
+        setProgress(`Завантаження ${i + 1} / ${jobs.length}…`);
+        try {
+          await uploadAdminImage(job.file);
+        } catch {
+          setError(`Не вдалося завантажити «${job.name}»`);
+        } finally {
+          if (job.blobUrl) URL.revokeObjectURL(job.blobUrl);
+          setPending((prev) => prev.filter((item) => item.id !== job.id));
+        }
+      }
       await load();
     } finally {
       setUploading(false);
+      setProgress('');
     }
   }
 
@@ -49,25 +88,31 @@ export default function MediaLibraryView() {
     <div className={ui.stack}>
       <AdminPageHeader
         title="Медіатека"
-        description="Завантаження з оптимізацією (WebP до 1920px). Файли зберігаються в SQLite CMS і доступні через /api/media/…"
+        description="Превʼю зʼявляється одразу, файли вантажаться по одному (як у HomeHub). Оптимізація WebP до 1920px."
         action={
-          <label className={ui.primaryBtn} style={{ cursor: 'pointer' }}>
-            {uploading ? 'Завантаження…' : 'Додати файли'}
+          <label className={ui.primaryBtn} style={{ cursor: uploading ? 'wait' : 'pointer', opacity: uploading ? 0.7 : 1 }}>
+            {uploading ? progress || 'Завантаження…' : '+ Додати файли'}
             <input
               type="file"
-              accept="image/*,application/pdf"
+              accept={`${ALLOWED_IMAGE_ACCEPT},application/pdf,.pdf`}
               multiple
               hidden
-              onChange={(e) => void onUpload(e.target.files)}
+              disabled={uploading}
+              onChange={(e) => {
+                void onUpload(e.target.files);
+                e.target.value = '';
+              }}
             />
           </label>
         }
       />
 
+      {error ? <p style={{ color: '#b91c1c', margin: 0 }}>{error}</p> : null}
+
       <AdminCard>
-        {loading ? (
+        {loading && !files.length && !pending.length ? (
           <p className={ui.loading}>Завантаження…</p>
-        ) : files.length === 0 ? (
+        ) : files.length === 0 && pending.length === 0 ? (
           <p className={ui.empty}>Файлів ще немає — завантажте перше зображення або PDF.</p>
         ) : (
           <div className={ui.tableWrap}>
@@ -81,6 +126,27 @@ export default function MediaLibraryView() {
                 </tr>
               </thead>
               <tbody>
+                {pending.map((item) => (
+                  <tr key={item.id}>
+                    <td>
+                      {item.blobUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.blobUrl}
+                          alt=""
+                          style={{ width: 64, height: 40, objectFit: 'cover', borderRadius: 6, opacity: 0.75 }}
+                        />
+                      ) : (
+                        '…'
+                      )}
+                    </td>
+                    <td>
+                      <code style={{ fontSize: 12 }}>{item.name} · завантаження…</code>
+                    </td>
+                    <td>—</td>
+                    <td />
+                  </tr>
+                ))}
                 {files.map((file) => (
                   <tr key={file.name}>
                     <td>
@@ -96,13 +162,12 @@ export default function MediaLibraryView() {
                     </td>
                     <td>{formatSize(file.size)}</td>
                     <td>
-                      <PrimaryButton
+                      <CopyIconButton
+                        label="Копіювати URL"
                         onClick={() => {
                           void navigator.clipboard.writeText(file.url);
                         }}
-                      >
-                        Копіювати URL
-                      </PrimaryButton>
+                      />
                     </td>
                   </tr>
                 ))}
