@@ -45,7 +45,7 @@ export async function GET(request: Request) {
       return NextResponse.json(birdsToGeoJson(birdRows));
     }
     if (format === 'xlsx') {
-      const buffer = birdsToXlsx(birdRows);
+      const buffer = await birdsToXlsx(birdRows);
       return new NextResponse(new Uint8Array(buffer), {
         headers: {
           'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -65,7 +65,7 @@ export async function GET(request: Request) {
     return NextResponse.json(waterToGeoJson(waterRows));
   }
   if (format === 'xlsx') {
-    const buffer = waterToXlsx(waterRows, params);
+    const buffer = await waterToXlsx(waterRows, params);
     return new NextResponse(new Uint8Array(buffer), {
       headers: {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
