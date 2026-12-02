@@ -7,18 +7,17 @@ import { isValidEmail, normalizeEmail, verifyPassword } from '@/lib/eco/password
 import { roleFromEmail } from '@/lib/eco/roles';
 import type { EcoRole, EcoUser } from '@/lib/eco/types';
 
-/** Must match Google Cloud Console authorized redirect URI. */
-function googleRedirectUri() {
-  if (process.env.GOOGLE_REDIRECT_URI) {
-    return process.env.GOOGLE_REDIRECT_URI.replace(/\/$/, '');
-  }
-  const base = (
-    process.env.AUTH_URL ||
-    process.env.NEXTAUTH_URL ||
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    'https://brainstorm.ngo'
-  ).replace(/\/$/, '');
-  return `${base}/api/v1/auth/google/callback`;
+/** Must match Google Cloud Console authorized redirect URI (no trailing slash). */
+export function googleRedirectUri() {
+  const raw =
+    process.env.GOOGLE_REDIRECT_URI ||
+    `${(
+      process.env.AUTH_URL ||
+      process.env.NEXTAUTH_URL ||
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      'https://brainstorm.ngo'
+    ).replace(/\/$/, '')}/api/v1/auth/google/callback`;
+  return raw.replace(/\/$/, '');
 }
 
 function googleFetch(...args: Parameters<typeof fetch>): ReturnType<typeof fetch> {

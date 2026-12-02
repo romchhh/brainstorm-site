@@ -38,20 +38,6 @@ const nextConfig = {
           }
         : false,
   },
-  async rewrites() {
-    // Google OAuth redirect URI registered as /api/v1/auth/google/callback
-    // Auth.js expects /api/auth/callback/google — map them together.
-    return [
-      {
-        source: '/api/v1/auth/google/callback',
-        destination: '/api/auth/callback/google',
-      },
-      {
-        source: '/api/v1/auth/google/callback/',
-        destination: '/api/auth/callback/google/',
-      },
-    ];
-  },
   async headers() {
     return [
       {
