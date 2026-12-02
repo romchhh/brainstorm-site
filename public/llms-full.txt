@@ -47,4 +47,4 @@ Email, телефон, соцмережі, форма звернення (зая
 - /public-offer/ — публічна оферта
 
 ## Контакт для медіа та партнерів
-info@brainstorm.org.ua
+info@brainstorm.ngo

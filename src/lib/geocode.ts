@@ -38,7 +38,7 @@ async function geocodeWithNominatim(address: string): Promise<Coords | null> {
 
   const response = await fetch(url.toString(), {
     headers: {
-      'User-Agent': 'BrainstormCMS/1.0 (brainstorm.org.ua)',
+      'User-Agent': 'BrainstormCMS/1.0 (https://brainstorm.ngo/)',
       Accept: 'application/json',
     },
     next: { revalidate: 0 },

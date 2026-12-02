@@ -67,7 +67,11 @@ export default function SettingsView() {
             <input value={form.location} onChange={(e) => set('location', e.target.value)} />
           </Field>
           <Field label="URL сайту">
-            <input value={form.siteUrl} onChange={(e) => set('siteUrl', e.target.value)} />
+            <input
+              value={form.siteUrl}
+              onChange={(e) => set('siteUrl', e.target.value)}
+              placeholder="https://brainstorm.ngo"
+            />
           </Field>
         </div>
       </AdminCard>

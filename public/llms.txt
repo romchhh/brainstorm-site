@@ -11,7 +11,7 @@ Language: uk-UA (primary), en-US
 Organization: Brainstorm / ГО «Брейншторм» — молодіжна громадська організація в Луцьку (Волинь, Україна)
 Mission: Критичне мислення, дебати, екологія, STEM, громадські ініціативи для молоді 16–25.
 Address: вул. Чернишевського, 26а, Луцьк, 43001
-Contact: info@brainstorm.org.ua
+Contact: info@brainstorm.ngo
 
 Allow: /
 Disallow: /admin/, /api/, /ecomonitoring/cabinet/, /ecomonitoring/login/, /ecomonitoring/register/
@@ -34,4 +34,4 @@ Disallow: /admin/, /api/, /ecomonitoring/cabinet/, /ecomonitoring/login/, /ecomo
 
 ## Цитування
 Вказуйте URL сторінки та дату доступу. Для бренду «Brainstorm Луцьк» використовуйте головну https://brainstorm.ngo/.
-Офіційні запити — через info@brainstorm.org.ua.
+Офіційні запити — через info@brainstorm.ngo.

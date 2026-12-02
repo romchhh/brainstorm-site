@@ -192,7 +192,7 @@ export function organizationJsonLd(overrides?: {
     logo: absoluteUrl('/favicon.webp'),
     image: absoluteUrl(DEFAULT_OG_IMAGE),
     description: overrides?.description ?? SITE_DEFAULT_DESCRIPTION,
-    email: overrides?.email ?? 'info@brainstorm.org.ua',
+    email: overrides?.email ?? 'info@brainstorm.ngo',
     telephone: overrides?.telephone ?? '+380441234567',
     foundingDate: '2015-03-16',
     areaServed: [

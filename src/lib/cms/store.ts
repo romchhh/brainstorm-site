@@ -388,7 +388,7 @@ export function readDb(): CmsDb {
     }
   }
 
-  // Soft-migrate location / meta once (never on every request — that can lock SQLite → 502)
+  // Soft-migrate location / meta / domain once (never on every request — that can lock SQLite → 502)
   if (!isProductionBuild()) {
     try {
       const db = getDb();
@@ -419,6 +419,28 @@ export function readDb(): CmsDb {
           writeSettings(db, nextSettings);
         }
         db.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)`).run('seo_lutsk_v1', '1');
+      }
+
+      const domainFlag = db.prepare(`SELECT value FROM meta WHERE key = ?`).get('domain_ngo_v1') as
+        | { value: string }
+        | undefined;
+      if (!domainFlag) {
+        const nextSettings = { ...cms.settings };
+        let settingsChanged = false;
+        const siteUrl = String(nextSettings.siteUrl || '');
+        if (!siteUrl || /brainstorm\.org\.ua/i.test(siteUrl)) {
+          nextSettings.siteUrl = 'https://brainstorm.ngo';
+          settingsChanged = true;
+        }
+        if (String(nextSettings.email || '').endsWith('@brainstorm.org.ua')) {
+          nextSettings.email = String(nextSettings.email).replace(/@brainstorm\.org\.ua$/i, '@brainstorm.ngo');
+          settingsChanged = true;
+        }
+        if (settingsChanged) {
+          cms.settings = nextSettings;
+          writeSettings(db, nextSettings);
+        }
+        db.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)`).run('domain_ngo_v1', '1');
       }
     } catch {
       // ignore during edge cases

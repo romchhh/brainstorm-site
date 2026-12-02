@@ -5,7 +5,7 @@ function siteBaseUrl() {
     process.env.AUTH_URL ||
     process.env.NEXTAUTH_URL ||
     process.env.NEXT_PUBLIC_SITE_URL ||
-    'http://localhost:3002'
+    'https://brainstorm.ngo'
   ).replace(/\/$/, '');
 }
 

@@ -70,7 +70,7 @@ export default function PublicOfferPage() {
           <section className={styles.section}>
             <h2 className={styles.h2}>5. Контакти</h2>
             <p>
-              Питання щодо оферти надсилайте на <a href="mailto:info@brainstorm.org.ua">info@brainstorm.org.ua</a>.
+              Питання щодо оферти надсилайте на <a href="mailto:info@brainstorm.ngo">info@brainstorm.ngo</a>.
             </p>
           </section>
 

@@ -115,7 +115,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     settings = cmsSettings(locale);
   } catch {
     settings = {
-      email: 'info@brainstorm.org.ua',
+      email: 'info@brainstorm.ngo',
       phone: '',
       metaDescription: SITE_DEFAULT_DESCRIPTION,
     } as ReturnType<typeof cmsSettings>;

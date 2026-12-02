@@ -558,7 +558,7 @@ export function defaultCmsDb(): CmsDb {
     settings: {
       brandName: 'Brainstorm',
       siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://brainstorm.ngo',
-      email: 'info@brainstorm.org.ua',
+      email: 'info@brainstorm.ngo',
       phone: '+380 44 123 4567',
       location: 'Луцьк, Україна',
       socialInstagram: 'https://instagram.com/brainstorm.ngo',
