@@ -25,6 +25,12 @@ export async function PUT(request: Request) {
     settings = db.settings;
   });
 
-  revalidatePath('/');
+  // Footer / contacts / layout appear on many routes — bust the whole tree.
+  revalidatePath('/', 'layout');
+  revalidatePath('/en', 'layout');
+  revalidatePath('/contacts');
+  revalidatePath('/en/contacts');
+  revalidatePath('/about');
+  revalidatePath('/en/about');
   return NextResponse.json({ ok: true, settings });
 }

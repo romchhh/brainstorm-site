@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { IconBird, IconBook, IconCabinet, IconChart, IconLeaf, IconPlus, IconWater } from './EcoIcons';
 import styles from './eco.module.css';
@@ -87,6 +88,28 @@ export default function EcoFooter() {
               ))}
             </ul>
           </div>
+        </div>
+      </div>
+
+      <div className={styles.ecoFooterSupport}>
+        <p className={styles.ecoFooterSupportText}>
+          Розроблено за підтримки Посольства Республіки Словенія в Києві
+        </p>
+        <div className={styles.ecoFooterSupportLogos}>
+          <Image
+            src="/eco/partners/embassy-slovenia-kyiv.png"
+            alt="Посольство Республіки Словенія в Києві"
+            width={240}
+            height={37}
+            className={styles.ecoFooterSupportLogoEmbassy}
+          />
+          <Image
+            src="/eco/partners/slovenia-aid.png"
+            alt="Slovenia Aid & Partnerships"
+            width={200}
+            height={53}
+            className={styles.ecoFooterSupportLogoAid}
+          />
         </div>
       </div>
 

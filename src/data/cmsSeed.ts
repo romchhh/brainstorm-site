@@ -561,6 +561,7 @@ export function defaultCmsDb(): CmsDb {
       email: 'info@brainstorm.ngo',
       phone: '+380 44 123 4567',
       location: 'Луцьк, Україна',
+      locationEn: 'Lutsk, Ukraine',
       socialInstagram: 'https://instagram.com/brainstorm.ngo',
       socialFacebook: 'https://www.facebook.com/BrainStormLutsk',
       socialTelegram: 'https://t.me/Brainstorm_ShDK',

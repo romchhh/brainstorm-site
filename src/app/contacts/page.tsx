@@ -3,7 +3,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ContactForm from '@/components/ContactForm';
 import TickerFromCms from '@/components/TickerFromCms';
-import SocialIcon, { SOCIAL_LINKS } from '@/components/SocialIcon';
+import SocialIcon, { socialLinksFromSettings } from '@/components/SocialIcon';
 import { cmsSettings } from '@/lib/cms/content';
 import { getServerLocale } from '@/lib/localeServer';
 import { buildPageMetadata, breadcrumbJsonLd, jsonLdScript, SITE_URL, toCanonical } from '@/lib/seo';
@@ -35,11 +35,22 @@ export const revalidate = 300;
 export default async function ContactsPage() {
   const locale = await getServerLocale();
   const settings = cmsSettings(locale);
+  const socialLinks = socialLinksFromSettings(settings);
   const contacts = [
-    { label: 'Email', value: settings.email, href: `mailto:${settings.email}` },
-    { label: locale === 'en' ? 'Phone' : 'Телефон', value: settings.phone, href: `tel:${settings.phone.replace(/\s/g, '')}` },
-    { label: locale === 'en' ? 'Location' : 'Локація', value: settings.location, href: null },
-  ];
+    settings.email?.trim()
+      ? { label: 'Email', value: settings.email.trim(), href: `mailto:${settings.email.trim()}` }
+      : null,
+    settings.phone?.trim()
+      ? {
+          label: locale === 'en' ? 'Phone' : 'Телефон',
+          value: settings.phone.trim(),
+          href: `tel:${settings.phone.replace(/\s/g, '')}`,
+        }
+      : null,
+    settings.location?.trim()
+      ? { label: locale === 'en' ? 'Location' : 'Локація', value: settings.location.trim(), href: null }
+      : null,
+  ].filter(Boolean) as { label: string; value: string; href: string | null }[];
 
   const contactJsonLd = {
     '@context': 'https://schema.org',
@@ -98,7 +109,7 @@ export default async function ContactsPage() {
 
                 <h3 className={styles.socialTitle}>Соцмережі</h3>
                 <div className={styles.socials}>
-                  {SOCIAL_LINKS.map((s) => (
+                  {socialLinks.map((s) => (
                     <a
                       key={s.name}
                       href={s.href}

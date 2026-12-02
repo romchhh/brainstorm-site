@@ -52,19 +52,43 @@ export default function SettingsView() {
 
       {message ? <p className={ui.empty}>{message}</p> : null}
 
-      <AdminCard title="Контакти">
+      <AdminCard
+        title="Контакти"
+        subtitle="Блок «Контакти» у футері та на сторінці /contacts — email, телефон, місто."
+      >
         <div className={ui.formGrid}>
           <Field label="Назва бренду">
             <input value={form.brandName} onChange={(e) => set('brandName', e.target.value)} />
           </Field>
-          <Field label="Email">
-            <input value={form.email} onChange={(e) => set('email', e.target.value)} />
+          <Field label="Email (футер і контакти)">
+            <input
+              type="email"
+              value={form.email}
+              onChange={(e) => set('email', e.target.value)}
+              placeholder="info@brainstorm.ngo"
+            />
           </Field>
-          <Field label="Телефон">
-            <input value={form.phone} onChange={(e) => set('phone', e.target.value)} />
+          <Field label="Телефон (футер і контакти)">
+            <input
+              type="tel"
+              value={form.phone}
+              onChange={(e) => set('phone', e.target.value)}
+              placeholder="+380 XX XXX XXXX"
+            />
           </Field>
-          <Field label="Локація">
-            <input value={form.location} onChange={(e) => set('location', e.target.value)} />
+          <Field label="Локація (UK)">
+            <input
+              value={form.location}
+              onChange={(e) => set('location', e.target.value)}
+              placeholder="Луцьк, Україна"
+            />
+          </Field>
+          <Field label="Локація (EN)">
+            <input
+              value={form.locationEn ?? ''}
+              onChange={(e) => set('locationEn', e.target.value)}
+              placeholder="Lutsk, Ukraine"
+            />
           </Field>
           <Field label="URL сайту">
             <input

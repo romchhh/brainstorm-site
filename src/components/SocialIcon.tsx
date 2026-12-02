@@ -85,3 +85,30 @@ export const SOCIAL_LINKS = [
     href: 'https://www.youtube.com/channel/UCyaXTpH7aE1tft_YDImmlkQ',
   },
 ] as const;
+
+type SocialSettings = {
+  socialInstagram?: string;
+  socialFacebook?: string;
+  socialTelegram?: string;
+  socialTiktok?: string;
+  socialYoutube?: string;
+};
+
+/** Prefer CMS settings; fall back to hardcoded defaults when a field is empty. */
+export function socialLinksFromSettings(settings?: SocialSettings | null) {
+  const fromCms = [
+    { name: 'instagram' as const, label: 'Instagram', href: settings?.socialInstagram?.trim() || '' },
+    { name: 'facebook' as const, label: 'Facebook', href: settings?.socialFacebook?.trim() || '' },
+    { name: 'telegram' as const, label: 'Telegram', href: settings?.socialTelegram?.trim() || '' },
+    { name: 'tiktok' as const, label: 'TikTok', href: settings?.socialTiktok?.trim() || '' },
+    { name: 'youtube' as const, label: 'YouTube', href: settings?.socialYoutube?.trim() || '' },
+  ];
+
+  return fromCms
+    .map((item) => {
+      if (item.href) return item;
+      const fallback = SOCIAL_LINKS.find((s) => s.name === item.name);
+      return fallback ? { ...item, href: fallback.href } : item;
+    })
+    .filter((item) => Boolean(item.href));
+}
