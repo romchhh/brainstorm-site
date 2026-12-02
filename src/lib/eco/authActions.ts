@@ -16,20 +16,11 @@ import {
   isValidEmail,
   normalizeEmail,
 } from '@/lib/eco/password';
+import { roleFromEmail } from '@/lib/eco/roles';
 import type { EcoUser } from '@/lib/eco/types';
 
-function roleFromEmail(email: string) {
-  const adminEmails = String(process.env.ECO_ADMIN_EMAILS || '')
-    .split(',')
-    .map((item) => item.trim().toLowerCase())
-    .filter(Boolean);
-  const teacherEmails = String(process.env.ECO_TEACHER_EMAILS || '')
-    .split(',')
-    .map((item) => item.trim().toLowerCase())
-    .filter(Boolean);
-  if (adminEmails.includes(email)) return 'admin' as const;
-  if (teacherEmails.includes(email)) return 'teacher' as const;
-  return 'student' as const;
+function roleForNewUser(email: string) {
+  return roleFromEmail(email) || ('student' as const);
 }
 
 function hoursFromNow(hours: number) {
@@ -73,7 +64,7 @@ export async function registerWithEmail(input: {
     email,
     name,
     image: '',
-    role: roleFromEmail(email),
+    role: roleForNewUser(email),
     schoolId: 'school-volyn-open',
     className: '',
     passwordHash: await hashPassword(password),

@@ -3,6 +3,7 @@ import Credentials from 'next-auth/providers/credentials';
 import Google from 'next-auth/providers/google';
 import { ecoUid, findUserByEmail, findUserByGoogleId, findUserById, upsertEcoUser } from '@/lib/eco/db';
 import { isValidEmail, normalizeEmail, verifyPassword } from '@/lib/eco/password';
+import { roleFromEmail } from '@/lib/eco/roles';
 import type { EcoRole, EcoUser } from '@/lib/eco/types';
 
 declare module 'next-auth' {
@@ -37,20 +38,6 @@ function isCustomAvatar(url: string) {
 function pickAvatar(existing: string, googlePicture?: string | null) {
   if (isCustomAvatar(existing)) return existing;
   return googlePicture || existing || '';
-}
-
-function roleFromEmail(email: string): EcoRole | null {
-  const adminEmails = String(process.env.ECO_ADMIN_EMAILS || '')
-    .split(',')
-    .map((item) => item.trim().toLowerCase())
-    .filter(Boolean);
-  const teacherEmails = String(process.env.ECO_TEACHER_EMAILS || '')
-    .split(',')
-    .map((item) => item.trim().toLowerCase())
-    .filter(Boolean);
-  if (adminEmails.includes(email)) return 'admin';
-  if (teacherEmails.includes(email)) return 'teacher';
-  return null;
 }
 
 function ensureGoogleUser(profile: {

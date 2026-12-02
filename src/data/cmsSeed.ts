@@ -592,6 +592,8 @@ export function defaultCmsDb(): CmsDb {
         'Програма поєднує польові виїзди, фото-фіксацію та просту аналітику. Дані допомагають планувати акції та аргументувати звернення до місцевої влади.\n\nХочете долучитися до наступного збору — перегляньте календар подій або напишіть нам.',
       ecomonitoringBodyEn:
         'The program combines field trips, photo documentation, and simple analytics. Data helps plan cleanups and support advocacy to local authorities.\n\nTo join the next collection, see the events calendar or contact us.',
+      ecoAdminEmails: '',
+      ecoTeacherEmails: '',
     },
     analytics: [],
   };

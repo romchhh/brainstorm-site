@@ -167,6 +167,29 @@ export default function SettingsView() {
           <Field label="Текст сторінки">
             <textarea rows={5} value={form.ecomonitoringBody} onChange={(e) => set('ecomonitoringBody', e.target.value)} />
           </Field>
+          <Field label="Email адмінів екокабінету">
+            <textarea
+              rows={2}
+              value={form.ecoAdminEmails || ''}
+              onChange={(e) => set('ecoAdminEmails', e.target.value)}
+              placeholder="admin@school.org, coord@brainstorm.ngo"
+            />
+            <span style={{ fontSize: 12, color: 'var(--admin-muted)' }}>
+              Через кому або з нового рядка. При реєстрації / Google-вході ці акаунти стають eco-admin.
+            </span>
+          </Field>
+          <Field label="Email вчителів / координаторів">
+            <textarea
+              rows={2}
+              value={form.ecoTeacherEmails || ''}
+              onChange={(e) => set('ecoTeacherEmails', e.target.value)}
+              placeholder="teacher@school.org"
+            />
+            <span style={{ fontSize: 12, color: 'var(--admin-muted)' }}>
+              Автопідвищення до ролі «вчитель» при першому вході. Інших можна змінити у розділі Екомоніторинг →
+              Реєстрації.
+            </span>
+          </Field>
         </div>
       </AdminCard>
 

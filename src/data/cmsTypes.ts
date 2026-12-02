@@ -219,6 +219,10 @@ export type SiteSettings = {
   ecomonitoringLeadEn?: string;
   ecomonitoringBody: string;
   ecomonitoringBodyEn?: string;
+  /** Comma/newline-separated emails auto-promoted to eco admin on register/login */
+  ecoAdminEmails?: string;
+  /** Comma/newline-separated emails auto-promoted to eco teacher on register/login */
+  ecoTeacherEmails?: string;
 };
 
 export type AnalyticsEvent = {
